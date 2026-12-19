@@ -561,7 +561,7 @@ body:has(.bulk) .sitefoot {padding-bottom:100px}
 }
 #groups .form-row:first-child {padding-top:0}
 #groups .form-row:not(:last-child) {box-shadow:inset 0 -1px var(--line)}
-#groups h2 {text-align:left;font-size:20px;line-height:28px;text-wrap:balance}
+#groups h2 {text-align:left;font:inherit;font-weight:600;text-wrap:balance}
 .filter-options {display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:48px}
 .filter-option {position:relative;display:block;cursor:pointer}
 .filter-option input[type=checkbox] {
@@ -587,11 +587,10 @@ body:has(.bulk) .sitefoot {padding-bottom:100px}
   .filter-option span {padding-inline:16px}
 }
 @media(max-width:760px) {
-  #groups {margin-bottom:16px}
+  #groups {margin-bottom:16px;font-size:14px;line-height:20px}
   #groups .form-row {grid-template-columns:min(38%,172px) minmax(0,1fr);gap:12px}
-  #groups h2:has(+ .filter-options .filter-option:nth-child(3)) {align-self:start;padding-top:10px}
+  #groups h2:has(+ .filter-options .filter-option:nth-child(3)) {align-self:start;padding-top:14px}
   #summary {flex-basis:100%;margin-bottom:8px}
-  .filter-options {font-size:14px;line-height:20px}
   .save-row .btn {flex:1 0 auto}
   #distances table {font-size:14px;line-height:20px}
   #distances th,#distances td {padding:12px}
@@ -755,7 +754,7 @@ thead th:first-child {width:auto}
 th,td {text-wrap:balance;overflow-wrap:normal}
 tbody tr:hover {background:none}
 td {padding-block:0;font-size:14px;line-height:20px}
-td.muted {padding-block:8px}
+td:not(:has(.check)) {color:var(--subtle)}
 td:has(.check):is(:hover,:focus-within) {background:#fafafa}
 .options .check {width:100%;min-height:56px;white-space:normal;text-wrap:balance}
 @media(max-width:1100px) {
@@ -842,10 +841,15 @@ const distances = new Map([
   ['1', '1 км'], ['2', '2 км'], ['5', '5 км'],
   ['relay5', 'Эстафета 5 км'], ['relay10', 'Эстафета 10 км'], ['42', '42 км']
 ]);
-// Каждое сочетание хранится один раз и управляет двумя чекбоксами.
-const pairs = [
-  ['1', '2'], ['1', '5'], ['1', 'relay5'], ['1', 'relay10'], ['2', 'relay5']
-];
+// Порядок дистанций сохраняет ключи ранее выбранных пар.
+const ids = [...distances.keys()];
+const pairs = ids.flatMap((id, i) => ids.slice(i + 1).map(other => [id, other]));
+const partners = new Map(ids.map(id => [id, new Map()]));
+for (const pair of pairs) {
+  const [a, b] = pair;
+  partners.get(a).set(b, pair);
+  partners.get(b).set(a, pair);
+}
 const storageKey = 'runners.distance-combinations.v1';
 const form = document.querySelector('#combinations');
 const saveButtons = form.querySelectorAll('button[type=submit]');
@@ -943,8 +947,8 @@ function renderFilters() {
     legend.textContent = name;
     const options = document.createElement('div');
     options.className = 'filter-options';
-    const available = pairs.filter(pair => pair.includes(id)).map(pair => ({
-      pair, other: distances.get(pair.find(value => value !== id))
+    const available = Array.from(partners.get(id), ([otherId, pair]) => ({
+      pair, other: distances.get(otherId)
     }));
     choices.set(name, available);
     for (const {pair, other} of available) {
@@ -1016,11 +1020,9 @@ const matrixView = function renderTable(head) {
     const row = addRow(name, head.closest('table').tBodies[0]);
     for (const [otherId, otherName] of distances) {
       const cell = row.insertCell();
-      const pair = pairs.find(([a, b]) =>
-        (id === a && otherId === b) || (id === b && otherId === a));
+      const pair = partners.get(id).get(otherId);
       if (!pair) {
-        cell.textContent = '—';
-        cell.setAttribute('aria-label', 'Сочетание недоступно');
+        cell.textContent = '-';
         continue;
       }
       cell.className = 'options';
@@ -1032,32 +1034,25 @@ const matrixView = function renderTable(head) {
 
 const columnsView = function renderTable(head) {
   const body = head.closest('table').tBodies[0];
-  const columns = [];
-  for (const [id, name] of distances) {
+  for (const name of distances.values()) {
     const header = document.createElement('th');
     header.scope = 'col';
     header.textContent = name;
     head.append(header);
-    const choices = pairs.filter(pair => pair.includes(id)).map(pair => {
-      const other = distances.get(pair.find(value => value !== id));
-      return checkbox(pair, other, other + ' в столбце «' + name + '»');
-    });
-    columns.push(choices);
   }
-  const rowCount = Math.max(1, ...columns.map(column => column.length));
-  for (let i = 0; i < rowCount; i++) {
+  for (const [otherId, other] of distances) {
     const row = body.insertRow();
-    for (const column of columns) {
+    for (const [id, name] of distances) {
       const cell = row.insertCell();
-      if (column[i]) {
-        const options = document.createElement('div');
-        options.className = 'options';
-        options.append(column[i]);
-        cell.append(options);
-      } else if (i === 0) {
-        cell.className = 'muted';
-        cell.textContent = 'Нет доступных сочетаний';
+      const pair = partners.get(id).get(otherId);
+      if (!pair) {
+        cell.textContent = '-';
+        continue;
       }
+      const options = document.createElement('div');
+      options.className = 'options';
+      options.append(checkbox(pair, other, other + ' в столбце «' + name + '»'));
+      cell.append(options);
     }
   }
 }
@@ -1071,8 +1066,8 @@ function initVariants() {
   tabs.setAttribute('aria-label', 'Варианты сочетания дистанций');
   groups.before(tabs, hint);
   const views = [
-    ['matrix', matrixView, 'Отметьте сочетание на пересечении двух дистанций. Прочерк означает, что сочетание недоступно.'],
     ['columns', columnsView, 'Выберите совместимые дистанции в каждом столбце. Отметки в обоих столбцах пары меняются одновременно.'],
+    ['matrix', matrixView, 'Отметьте сочетание на пересечении двух дистанций. Вторая отметка обновится автоматически.'],
     ['groups', null, hint.textContent]
   ];
   const panels = views.map(([id, render], index) => {
