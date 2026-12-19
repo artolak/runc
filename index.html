@@ -549,6 +549,28 @@ body:has(.bulk) .sitefoot {padding-bottom:100px}
   .age-grid {gap:16px 8px}
 }
 
+:root { --check: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDaGVja2JveCI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xMCAxMy42TDE1LjkgNy43QzE2LjA4MzMgNy41MTY2NyAxNi4zMTY3IDcuNDI1IDE2LjYgNy40MjVDMTYuODgzMyA3LjQyNSAxNy4xMTY3IDcuNTE2NjcgMTcuMyA3LjdDMTcuNDgzMyA3Ljg4MzMzIDE3LjU3NSA4LjExNjY3IDE3LjU3NSA4LjRDMTcuNTc1IDguNjgzMzMgMTcuNDgzMyA4LjkxNjY3IDE3LjMgOS4xTDEwLjcgMTUuN0MxMC41IDE1LjkgMTAuMjY2NyAxNiAxMCAxNkM5LjczMzMzIDE2IDkuNSAxNS45IDkuMyAxNS43TDYuNyAxMy4xQzYuNTE2NjcgMTIuOTE2NyA2LjQyNSAxMi42ODMzIDYuNDI1IDEyLjRDNi40MjUgMTIuMTE2NyA2LjUxNjY3IDExLjg4MzMgNi43IDExLjdDNi44ODMzMyAxMS41MTY3IDcuMTE2NjcgMTEuNDI1IDcuNCAxMS40MjVDNy42ODMzMyAxMS40MjUgNy45MTY2NyAxMS41MTY3IDguMSAxMS43TDEwIDEzLjZaIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=") }
+.check.distance-lock {
+  display:flex;align-items:center;min-height:24px;flex-shrink:0;
+  white-space:nowrap;color:var(--ink);font-weight:400
+}
+.distance-lock input[type=checkbox]:checked:after {
+  width:20px;height:20px;background-size:120%;filter:none
+}
+.distance-lock input:focus-visible {outline-color:var(--ink);outline-offset:2px}
+.options .check:has(:disabled) {color:var(--subtle);cursor:default}
+td:has(.check input:disabled) {background:#fafafa}
+.options .check input[type=checkbox]:disabled {
+  cursor:default;opacity:.42;background:rgba(0,0,0,.05)
+}
+.options .check input[type=checkbox]:disabled:checked {background:var(--ink);box-shadow:none}
+@media(max-width:1100px) {
+  .check.distance-lock {font-size:12px;line-height:16px;gap:6px}
+  .distance-lock input[type=checkbox],.distance-lock input[type=checkbox]:checked:after {
+    width:16px;height:16px
+  }
+}
+
 
 .rail.open {width:min(272px,calc(100vw - 32px))}
 .page-top h1 {margin-top:0}
@@ -562,6 +584,7 @@ body:has(.bulk) .sitefoot {padding-bottom:100px}
 #groups .form-row:first-child {padding-top:0}
 #groups .form-row:not(:last-child) {box-shadow:inset 0 -1px var(--line)}
 #groups h2 {text-align:left;font:inherit;font-weight:600;text-wrap:balance}
+.filter-heading {display:grid;gap:4px;justify-items:start}
 .filter-options {display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:48px}
 .filter-option {position:relative;display:block;cursor:pointer}
 .filter-option input[type=checkbox] {
@@ -573,10 +596,13 @@ body:has(.bulk) .sitefoot {padding-bottom:100px}
   padding:0 22px;border:2px solid var(--line);border-radius:var(--round);
   font-weight:500;white-space:nowrap;transition:border-color .12s
 }
-.filter-option:hover span {border-color:var(--subtle)}
+.filter-option:hover input:enabled + span {border-color:var(--subtle)}
 .filter-option input:checked + span {border-color:var(--ink)}
 .filter-option input:focus-visible + span {outline:2px solid var(--blue);outline-offset:3px}
-.filter-option input:active + span {background:var(--bg)}
+.filter-option input:enabled:active + span {background:var(--bg)}
+.filter-option:has(:disabled),.filter-option input[type=checkbox]:disabled {cursor:default}
+.filter-option input:disabled + span {background:var(--bg);color:var(--muted);border-color:transparent}
+.filter-option input:disabled:checked + span {border-color:var(--subtle)}
 #draft {margin-top:12px}
 @media(forced-colors:active) {
   .filter-option input:checked + span {background:Highlight;color:HighlightText}
@@ -588,18 +614,18 @@ body:has(.bulk) .sitefoot {padding-bottom:100px}
 }
 @media(max-width:760px) {
   #groups {margin-bottom:16px;font-size:14px;line-height:20px}
-  #groups .form-row {grid-template-columns:min(38%,172px) minmax(0,1fr);gap:12px}
-  #groups h2:has(+ .filter-options .filter-option:nth-child(3)) {align-self:start;padding-top:14px}
+  #groups .form-row {grid-template-columns:clamp(120px,38%,172px) minmax(0,1fr);gap:12px}
+  .filter-heading {align-self:start}
   #summary {flex-basis:100%;margin-bottom:8px}
   .save-row .btn {flex:1 0 auto}
   #distances table {font-size:14px;line-height:20px}
   #distances th,#distances td {padding:12px}
 }
 @media(max-width:359px) {
+  .filter-option span {padding-inline:10px;font-size:13px}
   .save-row {flex-direction:column-reverse;align-items:stretch}
 }
 
-:root { --check: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDaGVja2JveCI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xMCAxMy42TDE1LjkgNy43QzE2LjA4MzMgNy41MTY2NyAxNi4zMTY3IDcuNDI1IDE2LjYgNy40MjVDMTYuODgzMyA3LjQyNSAxNy4xMTY3IDcuNTE2NjcgMTcuMyA3LjdDMTcuNDgzMyA3Ljg4MzMzIDE3LjU3NSA4LjExNjY3IDE3LjU3NSA4LjRDMTcuNTc1IDguNjgzMzMgMTcuNDgzMyA4LjkxNjY3IDE3LjMgOS4xTDEwLjcgMTUuN0MxMC41IDE1LjkgMTAuMjY2NyAxNiAxMCAxNkM5LjczMzMzIDE2IDkuNSAxNS45IDkuMyAxNS43TDYuNyAxMy4xQzYuNTE2NjcgMTIuOTE2NyA2LjQyNSAxMi42ODMzIDYuNDI1IDEyLjRDNi40MjUgMTIuMTE2NyA2LjUxNjY3IDExLjg4MzMgNi43IDExLjdDNi44ODMzMyAxMS41MTY3IDcuMTE2NjcgMTEuNDI1IDcuNCAxMS40MjVDNy42ODMzMyAxMS40MjUgNy45MTY2NyAxMS41MTY3IDguMSAxMS43TDEwIDEzLjZaIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+Cjwvc3ZnPgo=") }
 #combinations .page-top {margin-bottom:0}
 #combinations .tabs {margin:24px 0 16px}
 #combinations [role=tab][aria-selected=true] {background:var(--white)}
@@ -664,9 +690,10 @@ tbody tr:not(:last-child) th {box-shadow:inset 0 -1px var(--line)}
   .check input:checked:after {display:none}
 }
 
-.table-wrap {overscroll-behavior-x:contain;scroll-padding-left:144px}
-table {min-width:540px}
-thead th:first-child {width:20%}
+.table-wrap {--heading:336px;overscroll-behavior-x:contain;scroll-padding-left:var(--heading)}
+table {min-width:800px}
+thead th:first-child {width:var(--heading)}
+.matrix-heading {display:flex;align-items:center;justify-content:space-between;gap:12px}
 th,td {padding:8px;text-align:center;vertical-align:middle}
 th {text-wrap:balance;overflow-wrap:normal}
 th:first-child {
@@ -679,16 +706,19 @@ td {color:var(--subtle)}
 td.options {display:table-cell;padding:0}
 td.options .check:first-child {width:100%;height:100%;min-width:0;justify-content:center}
 td.options:has(:checked) {background:rgba(0,0,0,.03)}
-td.options:is(:hover,:focus-within) {background:var(--bg)}
+td.options:has(input:enabled):is(:hover,:focus-within) {background:var(--bg)}
 @media(max-width:1100px) {
-  table {font-size:14px;line-height:20px}
-  thead th:first-child {width:144px}
+  .table-wrap {--heading:284px}
+  table {min-width:700px;font-size:14px;line-height:20px}
   th,td {padding-inline:4px}
+  th:first-child {padding-inline:12px}
+  thead th:nth-child(5),thead th:nth-child(6) {width:88px}
 }
 @media(max-width:760px) {
-  .table-wrap {scroll-padding-left:112px}
-  thead th:first-child {width:112px}
-  th:first-child {padding-inline:12px}
+  .table-wrap {--heading:148px}
+  table {min-width:564px}
+  .matrix-heading {flex-direction:column;align-items:flex-start;gap:4px}
+  tbody th:first-child {padding-block:8px;vertical-align:middle}
   thead th {font-size:12px;line-height:16px}
   thead th:nth-child(5),thead th:nth-child(6) {width:84px}
 }
@@ -749,19 +779,28 @@ tbody tr:not(:last-child) th {box-shadow:inset 0 -1px var(--line)}
 }
 
 .table-wrap {overscroll-behavior-x:contain}
-table {min-width:696px}
+table {min-width:864px}
+thead th {vertical-align:bottom;padding-block:12px}
+thead .distance-lock {margin-top:8px}
 thead th:first-child {width:auto}
 th,td {text-wrap:balance;overflow-wrap:normal}
 tbody tr:hover {background:none}
 td {padding-block:0;font-size:14px;line-height:20px}
 td:not(:has(.check)) {color:var(--subtle)}
-td:has(.check):is(:hover,:focus-within) {background:#fafafa}
+td:has(input:enabled):is(:hover,:focus-within) {background:#fafafa}
 .options .check {width:100%;min-height:56px;white-space:normal;text-wrap:balance}
-@media(max-width:1100px) {
-  th,td {padding-inline:8px;font-size:14px;line-height:20px}
+@media(max-width:1200px) {
+  th,td {padding-inline:8px}
 }
-@media(max-width:743px) {
-  table {min-width:864px}
+@media(max-width:1100px) {
+  th,td {font-size:14px;line-height:20px}
+}
+@media(min-width:761px) and (max-width:920px) {
+  table {min-width:696px}
+  th,td {padding-inline:4px}
+  .check.distance-lock {gap:4px}
+}
+@media(max-width:760px) {
   th,td {padding-inline:12px}
   .check input {scroll-margin-inline:16px 112px}
 }
@@ -858,14 +897,20 @@ const warning = document.querySelector('#warning');
 const summary = document.querySelector('#summary');
 const notification = document.querySelector('#notification');
 const controls = new Map(pairs.map(pair => [pair.join('-'), []]));
+const lockControls = new Map(ids.map(id => [id, []]));
 let saved = new Set();
+let savedLocks = new Set();
 try {
-  const keys = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  // Ранее в хранилище был только массив выбранных пар.
+  const keys = Array.isArray(data) ? data : data.selected;
   saved = new Set(keys.filter(key => controls.has(key)));
+  savedLocks = new Set((data.locked || []).filter(id => distances.has(id)));
 } catch {
   warning.textContent = 'Не удалось прочитать сохранённые сочетания в этом браузере.';
 }
 let selected = new Set(saved);
+let locked = new Set(savedLocks);
 
 function addRow(name, body = form.querySelector('tbody')) {
   const row = body.insertRow();
@@ -888,37 +933,63 @@ function checkbox(pair, text, accessibleName) {
   return label;
 }
 
+function lockCheckbox(id) {
+  const label = document.createElement('label');
+  label.className = 'check distance-lock';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.name = 'lock';
+  input.value = id;
+  input.setAttribute('aria-label', 'Заблокировать ' + distances.get(id));
+  lockControls.get(id).push(input);
+  label.append(input, 'Заблокировать');
+  return label;
+}
+
 function update() {
   let changed = false;
-  for (const [key, inputs] of controls) {
-    const checked = selected.has(key);
-    if (checked !== saved.has(key)) changed = true;
+  for (const [id, inputs] of lockControls) {
+    const checked = locked.has(id);
+    if (checked !== savedLocks.has(id)) changed = true;
     for (const input of inputs) input.checked = checked;
+  }
+  for (const pair of pairs) {
+    const key = pair.join('-');
+    const checked = selected.has(key);
+    const disabled = pair.some(id => locked.has(id));
+    if (checked !== saved.has(key)) changed = true;
+    for (const input of controls.get(key)) {
+      input.checked = checked;
+      input.disabled = disabled;
+    }
   }
   for (const button of saveButtons) button.disabled = !changed;
   cancel.disabled = !changed;
   summary.value = `Выбрано ${selected.size} из ${pairs.length} сочетаний`;
 }
 form.addEventListener('change', ({target}) => {
-  if (target.checked) selected.add(target.value);
-  else selected.delete(target.value);
+  const values = target.name === 'lock' ? locked : selected;
+  if (target.checked) values.add(target.value);
+  else values.delete(target.value);
   notification.textContent = '';
   update();
 });
 cancel.onclick = () => {
   selected = new Set(saved);
+  locked = new Set(savedLocks);
   update();
 };
 let timer;
 form.onsubmit = event => {
   event.preventDefault();
   try {
-    localStorage.setItem(storageKey, JSON.stringify([...selected]));
+    localStorage.setItem(storageKey, JSON.stringify({selected: [...selected], locked: [...locked]}));
   } catch {
     warning.textContent = 'Браузер заблокировал сохранение. Выбор доступен до обновления страницы.';
     return;
   }
   saved = new Set(selected);
+  savedLocks = new Set(locked);
   update();
   warning.textContent = '';
   notification.textContent = 'Сочетания сохранены';
@@ -926,6 +997,9 @@ form.onsubmit = event => {
   timer = setTimeout(() => notification.textContent = '', 3000);
 };
 document.querySelector('#help').onclick = () => document.querySelector('dialog').showModal();
+const lockHelp = document.createElement('p');
+lockHelp.textContent = '«Заблокировать» запрещает менять все пары с этой дистанцией. Выбранные сочетания сохраняются. Чтобы изменить пару, снимите блокировку с обеих дистанций.';
+document.querySelector('.modal .stack').append(lockHelp);
 const tableHead = form.querySelector('thead');
 if (tableHead) renderTable(tableHead.insertRow());
 else renderFilters();
@@ -962,7 +1036,10 @@ function renderFilters() {
       options.classList.add('muted');
       options.textContent = 'Нет доступных сочетаний';
     }
-    group.append(legend, options);
+    const heading = document.createElement('div');
+    heading.className = 'filter-heading';
+    heading.append(legend, lockCheckbox(id));
+    group.append(heading, options);
     groups.append(group);
   }
 
@@ -1018,6 +1095,10 @@ const matrixView = function renderTable(head) {
   }
   for (const [id, name] of distances) {
     const row = addRow(name, head.closest('table').tBodies[0]);
+    const heading = document.createElement('div');
+    heading.className = 'matrix-heading';
+    heading.append(name, lockCheckbox(id));
+    row.cells[0].replaceChildren(heading);
     for (const [otherId, otherName] of distances) {
       const cell = row.insertCell();
       const pair = partners.get(id).get(otherId);
@@ -1034,10 +1115,11 @@ const matrixView = function renderTable(head) {
 
 const columnsView = function renderTable(head) {
   const body = head.closest('table').tBodies[0];
-  for (const name of distances.values()) {
+  for (const [id, name] of distances) {
     const header = document.createElement('th');
     header.scope = 'col';
     header.textContent = name;
+    header.append(lockCheckbox(id));
     head.append(header);
   }
   for (const [otherId, other] of distances) {
