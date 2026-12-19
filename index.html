@@ -898,6 +898,9 @@ const summary = document.querySelector('#summary');
 const notification = document.querySelector('#notification');
 const controls = new Map(pairs.map(pair => [pair.join('-'), []]));
 const lockControls = new Map(ids.map(id => [id, []]));
+function clearDistancePairs(selection, id) {
+  for (const pair of partners.get(id).values()) selection.delete(pair.join('-'));
+}
 let saved = new Set();
 let savedLocks = new Set();
 try {
@@ -906,6 +909,8 @@ try {
   const keys = Array.isArray(data) ? data : data.selected;
   saved = new Set(keys.filter(key => controls.has(key)));
   savedLocks = new Set((data.locked || []).filter(id => distances.has(id)));
+  // В старой версии заблокированные дистанции могли оставаться в выбранных парах.
+  for (const id of savedLocks) clearDistancePairs(saved, id);
 } catch {
   warning.textContent = 'Не удалось прочитать сохранённые сочетания в этом браузере.';
 }
@@ -969,8 +974,12 @@ function update() {
 }
 form.addEventListener('change', ({target}) => {
   const values = target.name === 'lock' ? locked : selected;
-  if (target.checked) values.add(target.value);
-  else values.delete(target.value);
+  if (target.checked) {
+    values.add(target.value);
+    if (target.name === 'lock') clearDistancePairs(selected, target.value);
+  } else {
+    values.delete(target.value);
+  }
   notification.textContent = '';
   update();
 });
@@ -998,7 +1007,7 @@ form.onsubmit = event => {
 };
 document.querySelector('#help').onclick = () => document.querySelector('dialog').showModal();
 const lockHelp = document.createElement('p');
-lockHelp.textContent = '«Заблокировать» запрещает менять все пары с этой дистанцией. Выбранные сочетания сохраняются. Чтобы изменить пару, снимите блокировку с обеих дистанций.';
+lockHelp.textContent = 'Блокировка снимает все отметки в парах с этой дистанцией. После разблокировки нужные сочетания можно выбрать заново.';
 document.querySelector('.modal .stack').append(lockHelp);
 const tableHead = form.querySelector('thead');
 if (tableHead) renderTable(tableHead.insertRow());
